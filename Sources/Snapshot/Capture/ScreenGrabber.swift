@@ -9,9 +9,9 @@ enum ScreenGrabber {
         return NSImage(contentsOfFile: path)
     }
 
-    /// PNG data for the main display.
-    static func mainDisplayPNG() -> Data? {
-        guard let path = run([]) else { return nil }
+    /// PNG data for one display (1-based, in `screencapture -D` order).
+    static func displayPNG(index displayIndex: Int) -> Data? {
+        guard let path = run(["-D", "\(displayIndex)"]) else { return nil }
         defer { try? FileManager.default.removeItem(atPath: path) }
         return try? Data(contentsOf: URL(fileURLWithPath: path))
     }

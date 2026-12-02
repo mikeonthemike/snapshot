@@ -48,13 +48,29 @@ To start Snapshot at login, tick **Open Snapshot at login** in Settings. If macO
 
 The first time you capture, macOS asks for **Screen Recording** access. The first recording also asks for **Microphone** access; decline it to record without audio. Enable Snapshot under **System Settings → Privacy & Security → Screen Recording**, then quit and reopen the app.
 
+## Sharing Snapshot
+
+```sh
+./package.sh 1.0
+```
+
+This builds a universal (Apple Silicon and Intel) app and writes `dist/Snapshot-1.0.dmg` and `dist/Snapshot-1.0.zip`.
+
+The app is signed ad-hoc, not with an Apple Developer ID, and isn't notarized. The first time someone opens it, macOS Gatekeeper will block it. They can either:
+
+- Control-click (right-click) **Snapshot** and choose **Open**, then **Open** again, or
+- go to **System Settings → Privacy & Security** and click **Open Anyway**, or
+- run `xattr -dr com.apple.quarantine /Applications/Snapshot.app`.
+
+They then grant Screen Recording as described under Permissions. To remove the Gatekeeper warning, sign with a Developer ID certificate and notarize (needs a paid Apple Developer Program membership).
+
 ## Usage
 
 | Action | Shortcut |
 | --- | --- |
 | Start a capture | `⌥⇧A` (configurable) |
 | Capture a window | `⌥⇧W` (configurable) |
-| Capture the full screen | `⌥⇧F` (configurable) |
+| Capture the full screen (asks which display if you have several) | `⌥⇧F` (configurable) |
 | Copy text from screen | `⌥⇧T` (configurable) |
 | Copy selection | `Return` or `⌘C` |
 | Save selection | `⌘S` |
