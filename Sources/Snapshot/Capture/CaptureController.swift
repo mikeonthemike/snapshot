@@ -1,7 +1,7 @@
 import Cocoa
 
 /// Owns the capture overlay windows for one capture session, and carries out what the overlay asks for.
-final class CaptureController {
+final class CaptureController: NSObject {
     static let shared = CaptureController()
     private(set) var windows: [OverlayWindow] = []
 
@@ -58,9 +58,33 @@ final class CaptureController {
         ws.forEach { $0.orderOut(nil) }
     }
 
-    /// Captures the main display straight to the clipboard and the save folder.
+    /// Captures a whole display straight to the clipboard and the save folder. With several displays connected,
+    /// asks which one first.
     func fullScreen() {
-        guard ScreenCapturePermission.ensure(), let data = ScreenGrabber.mainDisplayPNG() else { return }
+        guard windows.isEmpty, ScreenCapturePermission.ensure() else { return }
+        let screens = NSScreen.screens
+        guard screens.count > 1 else { capture(displayIndex: 1); return }
+        let menu = NSMenu(title: "Capture Display")
+        let underCursor = screens.firstIndex { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }
+        for (i, screen) in screens.enumerated() {
+            var title = "Display \(i + 1): \(screen.localizedName)"
+            if i == 0 { title += " (main)" }
+            let item = menu.addItem(withTitle: title, action: #selector(displayChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = i + 1
+            if i == underCursor { item.state = .on }
+        }
+        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    }
+
+    @objc private func displayChosen(_ sender: NSMenuItem) {
+        let index = sender.tag
+        // Let the menu disappear before grabbing.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.capture(displayIndex: index) }
+    }
+
+    private func capture(displayIndex: Int) {
+        guard let data = ScreenGrabber.displayPNG(index: displayIndex) else { return }
         Output.save(png: data)
         Pasteboard.copy(png: data)
         CaptureHistory.record(data)

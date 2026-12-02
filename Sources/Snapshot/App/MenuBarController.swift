@@ -76,7 +76,7 @@ final class MenuBarController: NSObject {
         let tips = [
             "Capture Area": "Drag to select a region, then annotate, copy, save or record it",
             "Record Video": "Select an area, adjust it, then start recording (Return or the record button)",
-            "Capture Full Screen": "Capture the whole main display to the clipboard and your save folder",
+            "Capture Full Screen": "Capture a whole display (you choose which if you have several) to the clipboard and your save folder",
             "Capture Window": "Click a window to capture it on its own, to the clipboard and your save folder",
             "Copy Text from Screen": "Select an area and copy the text in it to the clipboard",
             "Recent Captures": "Copy, pin or save one of your last few captures",
@@ -98,7 +98,7 @@ final class MenuBarController: NSObject {
             item.keyEquivalentModifierMask = hk.menuMask
         }
         captureItem.toolTip = "Drag to select a region, then annotate, copy, save or record it (\(cap.display))"
-        fullItem.toolTip = "Capture the whole main display to the clipboard and your save folder (\(full.display))"
+        fullItem.toolTip = "Capture a whole display (you choose which if you have several) to the clipboard and your save folder (\(full.display))"
         windowItem.toolTip = "Click a window to capture it on its own, to the clipboard and your save folder (\(win.display))"
         textItem.toolTip = "Select an area and copy the text in it to the clipboard (\(text.display))"
         if !Recorder.shared.isRecording {
