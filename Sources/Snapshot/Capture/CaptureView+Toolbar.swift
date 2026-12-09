@@ -16,7 +16,18 @@ extension CaptureView {
     func showToolbar() {
         guard selection != nil else { return }
         var views: [NSView] = []
-        for (i, spec) in AnnotationTools.all.enumerated() {
+        let sb = ShapeButton(image: NSImage(systemSymbolName: "rectangle", accessibilityDescription: nil)!,
+                             target: self, action: #selector(shapeTapped))
+        sb.isBordered = false
+        sb.wantsLayer = true
+        sb.layer?.cornerRadius = 6
+        sb.widthAnchor.constraint(equalToConstant: 30).isActive = true
+        sb.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        sb.onLongPress = { [weak self] in self?.showShapeMenu() }
+        shapeButton = sb
+        refreshShapeButton()
+        views.append(sb)
+        for (i, spec) in AnnotationTools.all.enumerated() where !AnnotationTools.isShape(spec.tool) {
             let b = button(spec.symbol, spec.title, #selector(toolTapped(_:)))
             b.tag = i
             toolButtons[spec.tool] = b
@@ -49,6 +60,8 @@ extension CaptureView {
     }
 
     func updateToolHighlight() {
+        shapeButton?.layer?.backgroundColor =
+            (AnnotationTools.isShape(tool) ? NSColor.white.withAlphaComponent(0.25) : .clear).cgColor
         for (t, b) in toolButtons {
             b.layer?.backgroundColor = (t == tool ? NSColor.white.withAlphaComponent(0.25) : .clear).cgColor
         }
@@ -58,6 +71,43 @@ extension CaptureView {
         commitText()
         let t = AnnotationTools.all[sender.tag].tool
         tool = (tool == t) ? .select : t
+        updateToolHighlight()
+    }
+
+    /// Makes the shape button show (and name in its tooltip) the shape it currently draws.
+    func refreshShapeButton() {
+        guard let b = shapeButton, let spec = AnnotationTools.spec(for: shapeTool) else { return }
+        b.image = NSImage(systemSymbolName: spec.symbol, accessibilityDescription: spec.title)
+        b.tip = "\(spec.title) (hold for more shapes)"
+    }
+
+    /// A plain click toggles the current shape on and off, like any other tool.
+    @objc func shapeTapped() {
+        commitText()
+        tool = (tool == shapeTool) ? .select : shapeTool
+        updateToolHighlight()
+    }
+
+    func showShapeMenu() {
+        guard let b = shapeButton else { return }
+        commitText()
+        let menu = NSMenu()
+        for spec in AnnotationTools.shapes {
+            let item = NSMenuItem(title: spec.title, action: #selector(shapeChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.image = NSImage(systemSymbolName: spec.symbol, accessibilityDescription: spec.title)
+            item.representedObject = spec.tool
+            item.state = spec.tool == shapeTool ? .on : .off
+            menu.addItem(item)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: -2), in: b)
+    }
+
+    @objc func shapeChosen(_ sender: NSMenuItem) {
+        guard let t = sender.representedObject as? Tool else { return }
+        shapeTool = t
+        tool = t
+        refreshShapeButton()
         updateToolHighlight()
     }
 

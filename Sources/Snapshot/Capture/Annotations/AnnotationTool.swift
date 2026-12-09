@@ -31,8 +31,14 @@ struct ToolSpec {
 }
 
 enum AnnotationTools {
-    /// In toolbar order.
-    static let all: [ToolSpec] = [.rect, .arrow, .pen, .highlighter, .pixelate, .step, .text]
+    /// Outlined shapes. They share one toolbar button; long-press it to pick which one it draws.
+    static let shapes: [ToolSpec] = [.rect, .roundedRect, .oval, .diamond, .triangle]
+    /// The other tools, one toolbar button each.
+    static let others: [ToolSpec] = [.arrow, .pen, .highlighter, .pixelate, .step, .text]
+    /// Every tool: the shapes first, then the rest in toolbar order.
+    static let all: [ToolSpec] = shapes + others
+
+    static func isShape(_ tool: Tool) -> Bool { shapes.contains { $0.tool == tool } }
 
     static func spec(for tool: Tool) -> ToolSpec? {
         all.first { $0.tool == tool }

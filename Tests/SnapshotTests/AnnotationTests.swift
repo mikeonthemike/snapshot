@@ -43,7 +43,7 @@ private func splitImage(size: Int = 100) -> CGImage {
         let tools = AnnotationTools.all.map(\.tool)
         #expect(Set(tools).count == tools.count)
         #expect(!tools.contains(.select))
-        for tool in [Tool.rect, .arrow, .pen, .highlighter, .pixelate, .step, .text] {
+        for tool in [Tool.rect, .roundedRect, .oval, .diamond, .triangle, .arrow, .pen, .highlighter, .pixelate, .step, .text] {
             #expect(AnnotationTools.spec(for: tool) != nil)
         }
         #expect(AnnotationTools.spec(for: .select) == nil)
@@ -117,6 +117,19 @@ private func splitImage(size: Int = 100) -> CGImage {
         let rep = draw(Annotation(tool: .rect, points: [CGPoint(x: 20, y: 20), CGPoint(x: 100, y: 100)], color: .red))
         #expect(rgb(rep, 20, 60).g < 0.3)     // on the left edge
         #expect(isWhite(rgb(rep, 60, 60))) // interior untouched
+    }
+
+    @Test func ovalSkipsItsCornersButHitsItsEdges() {
+        let rep = draw(Annotation(tool: .oval, points: [CGPoint(x: 20, y: 20), CGPoint(x: 100, y: 100)], color: .red))
+        #expect(rgb(rep, 20, 60).g < 0.3)     // left-most point of the outline
+        #expect(isWhite(rgb(rep, 24, 24)))    // bounding-box corner is empty
+        #expect(isWhite(rgb(rep, 60, 60)))    // interior untouched
+    }
+
+    @Test func diamondTouchesEdgeMidpointsOnly() {
+        let rep = draw(Annotation(tool: .diamond, points: [CGPoint(x: 20, y: 20), CGPoint(x: 100, y: 100)], color: .red))
+        #expect(rgb(rep, 60, 20).g < 0.3)
+        #expect(isWhite(rgb(rep, 24, 24)))
     }
 
     @Test func stepMarkerFillsItsCircle() {

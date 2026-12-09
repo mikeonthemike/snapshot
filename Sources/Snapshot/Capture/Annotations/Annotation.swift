@@ -1,7 +1,7 @@
 import Cocoa
 
 /// Which tool is active. `.select` means no drawing tool (the selection can be moved and resized).
-enum Tool: Hashable { case select, rect, arrow, pen, highlighter, pixelate, step, text }
+enum Tool: Hashable { case select, rect, roundedRect, oval, diamond, triangle, arrow, pen, highlighter, pixelate, step, text }
 
 struct Annotation {
     var tool: Tool
