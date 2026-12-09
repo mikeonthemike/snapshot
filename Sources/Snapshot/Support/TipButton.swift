@@ -79,7 +79,7 @@ final class TooltipWindow {
 }
 
 /// A button whose tooltip is drawn by `TooltipWindow`, so it is visible over full-screen overlays.
-final class TipButton: NSButton {
+class TipButton: NSButton {
     var tip: String?
     private var pending: DispatchWorkItem?
     private static let delay: TimeInterval = 0.4
@@ -123,7 +123,7 @@ final class TipButton: NSButton {
         TooltipWindow.shared.show(tip, near: anchor, above: w)
     }
 
-    private func cancel() {
+    func cancel() {
         pending?.cancel()
         pending = nil
         TooltipWindow.shared.hide()

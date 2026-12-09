@@ -10,7 +10,7 @@ Press a hotkey, drag over the area you want, mark it up, and copy it, save it, p
 - **Size and position readout** – the caption above the selection shows its size and where its top-left corner is (for example `800 × 600 at 120, 340`, in points from the display's top-left), so you can describe or reproduce an area exactly.
 - **Keyboard nudging** – with a selection in place, the arrow keys move it 1 point at a time (hold ⇧ for 10), taking your annotations with it. Hold ⌥ with the arrows to resize it instead: → and ↓ grow, ← and ↑ shrink, with the top-left corner fixed.
 - **Loupe** – hold **⌥** while selecting or resizing to magnify the pixels around the cursor, with a crosshair on the exact pixel and its coordinates, so you can place an edge precisely.
-- **Annotations** – rectangles, arrows, freehand pen, a translucent highlighter, numbered step markers and text, with a color picker and undo. **Pixelate** hides sensitive information (passwords, emails, names) under coarse blocks. The pixelated content is not recoverable in the saved image.
+- **Annotations** – shapes (rectangle, rounded rectangle, oval, diamond, triangle: hold the shape button to switch), arrows, freehand pen, a translucent highlighter, numbered step markers and text, with a color picker and undo. **Pixelate** hides sensitive information (passwords, emails, names) under coarse blocks. The pixelated content is not recoverable in the saved image.
 - **Copy or save** – copy to the clipboard in one keystroke, or save a PNG to your chosen folder. Copying doesn't save a file unless you tick **Also save a file when copying a capture** in Settings.
 - **Recent captures** – the last 5 images you copied, saved, pinned or grabbed (area, window or full screen) are listed in the menu bar under **Recent Captures**, each with a thumbnail. Copy it again, pin it, save it to your folder, or remove it. History is stored privately in `~/Library/Application Support/Snapshot/History` (only you can read it), works even for captures you only copied, and can be cleared from the menu or turned off in Settings.
 - **Pin to screen** – float a capture above your other windows. Drag to move, scroll to resize, change opacity from the right-click menu, and double-click to dismiss.
@@ -117,7 +117,7 @@ Sources/Snapshot/
       Annotation.swift           Annotation model and colour palette
       AnnotationTool.swift       ToolSpec and the tool registry (toolbar order)
       Pixelator.swift            Pure pixelation of an image region
-      Tools/                     One file per tool (rect, arrow, pen, highlighter, pixelate, step, text)
+      Tools/                     One file per tool (shapes, arrow, pen, highlighter, pixelate, step, text)
     ScreenGrabber.swift          screencapture wrapper
     OverlayWindow.swift
   Pin/                           Floating pinned screenshots

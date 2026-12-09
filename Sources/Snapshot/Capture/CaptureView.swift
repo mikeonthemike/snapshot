@@ -18,6 +18,9 @@ final class CaptureView: NSView {
     var dragStart: CGPoint?
     var toolbar: NSView?
     var toolButtons: [Tool: NSButton] = [:]
+    var shapeButton: ShapeButton?
+    /// The shape the shared shape button currently draws.
+    var shapeTool = Tool.rect
     var colorButton: NSButton?
     var textField: NSTextField?
     var textOrigin = CGPoint.zero
@@ -151,6 +154,7 @@ final class CaptureView: NSView {
             toolbar?.removeFromSuperview()
             toolbar = nil
             toolButtons = [:]
+            shapeButton = nil
             selection = nil
             annotations = []
             tool = .select
