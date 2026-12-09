@@ -6,8 +6,11 @@ final class CaptureController: NSObject {
     private(set) var windows: [OverlayWindow] = []
 
     func begin(mode: CaptureMode = .image) {
+        let list = WindowList.current()
         present { [unowned self] screen, img, scale in
             let view = CaptureView(frame: CGRect(origin: .zero, size: screen.frame.size), image: img, scale: scale)
+            let display = CGDisplayBounds(screen.displayID ?? CGMainDisplayID())
+            view.snapTargets = SnapTargets(windowFrames: list.map { $0.localBounds(onDisplay: display) }, bounds: view.bounds)
             view.mode = mode
             view.delegate = self
             return view
