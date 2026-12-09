@@ -27,6 +27,10 @@ final class CaptureView: NSView {
     var widthButton: NSButton?
     var textField: NSTextField?
     var textOrigin = CGPoint.zero
+    /// Edges the selection snaps to; set by the controller. ⌘ turns snapping off while dragging.
+    var snapTargets = SnapTargets.none
+    /// The edges the selection is currently snapped to, drawn as guide lines during a drag.
+    var guides: (x: CGFloat?, y: CGFloat?) = (nil, nil)
     var activeHandle: SelectionHandle?
     var moveOrigin: CGPoint?
     var originalSelection = CGRect.zero
@@ -112,6 +116,15 @@ final class CaptureView: NSView {
         current?.draw(in: context)
         NSGraphicsContext.restoreGraphicsState()
 
+        if guides.x != nil || guides.y != nil {
+            NSColor.systemPink.withAlphaComponent(0.8).setStroke()
+            let g = NSBezierPath()
+            g.lineWidth = 1
+            if let x = guides.x { g.move(to: CGPoint(x: x, y: bounds.minY)); g.line(to: CGPoint(x: x, y: bounds.maxY)) }
+            if let y = guides.y { g.move(to: CGPoint(x: bounds.minX, y: y)); g.line(to: CGPoint(x: bounds.maxX, y: y)) }
+            g.stroke()
+        }
+
         NSColor.systemBlue.setStroke()
         let border = NSBezierPath(rect: s)
         border.lineWidth = 1
@@ -161,7 +174,7 @@ final class CaptureView: NSView {
             selection = nil
             annotations = []
             tool = .select
-            dragStart = p
+            dragStart = snap(p, event).value
         }
         refreshCursor(at: p)
         needsDisplay = true
@@ -171,12 +184,25 @@ final class CaptureView: NSView {
         var p = convert(event.locationInWindow, from: nil)
         updateLoupe(at: p)
         if let start = dragStart {
-            selection = CGRect.spanning(start, p).intersection(bounds)
+            let snap = snap(p, event)
+            guides = (snap.guideX, snap.guideY)
+            selection = CGRect.spanning(start, snap.value).intersection(bounds)
         } else if let h = activeHandle {
-            selection = SelectionGeometry.resized(originalSelection, dragging: h, to: p, within: bounds)
+            let (fx, fy) = h.factors
+            let snap = snap(p, event, x: fx != 0.5, y: fy != 0.5)
+            guides = (fx != 0.5 ? snap.guideX : nil, fy != 0.5 ? snap.guideY : nil)
+            selection = SelectionGeometry.resized(originalSelection, dragging: h, to: snap.value, within: bounds)
         } else if let origin = moveOrigin {
             let delta = CGPoint(x: p.x - origin.x, y: p.y - origin.y)
-            moveSelection(to: SelectionGeometry.moved(originalSelection, by: delta, within: bounds))
+            var moved = SelectionGeometry.moved(originalSelection, by: delta, within: bounds)
+            if !event.modifierFlags.contains(.command) {
+                let snap = snapTargets.snappedOffset(of: moved)
+                guides = (snap.guideX, snap.guideY)
+                moved = SelectionGeometry.moved(moved, by: snap.value, within: bounds)
+            } else {
+                guides = (nil, nil)
+            }
+            moveSelection(to: moved)
         } else if current != nil, let s = selection {
             p.x = min(max(p.x, s.minX), s.maxX)
             p.y = min(max(p.y, s.minY), s.maxY)
@@ -195,7 +221,14 @@ final class CaptureView: NSView {
         needsDisplay = true
     }
 
+    /// `p` pulled onto a nearby window or screen edge, unless ⌘ is held.
+    private func snap(_ p: CGPoint, _ event: NSEvent, x: Bool = true, y: Bool = true) -> SnapTargets.Result<CGPoint> {
+        if event.modifierFlags.contains(.command) { return .init(value: p, guideX: nil, guideY: nil) }
+        return snapTargets.snapped(p, x: x, y: y)
+    }
+
     override func mouseUp(with event: NSEvent) {
+        guides = (nil, nil)
         if dragStart != nil {
             dragStart = nil
             if let s = selection, s.width > 4, s.height > 4 {
