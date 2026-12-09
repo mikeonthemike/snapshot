@@ -27,7 +27,8 @@ enum TextRecognizer {
 
 /// Recognises text in a region and puts it on the clipboard, with audible feedback.
 enum TextCopier {
-    static func copyText(from image: CGImage) {
+    /// `completion` gets whether any text was found and copied.
+    static func copyText(from image: CGImage, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         Task { @MainActor in
             let text = (try? await TextRecognizer.recognize(in: image)) ?? ""
             if text.isEmpty {
@@ -36,6 +37,7 @@ enum TextCopier {
                 Pasteboard.copy(text: text)
                 NSSound(named: "Pop")?.play()
             }
+            completion(!text.isEmpty)
         }
     }
 }

@@ -21,6 +21,7 @@ final class CaptureView: NSView {
     var shapeButton: ShapeButton?
     /// The shape the shared shape button currently draws.
     var shapeTool = Tool.rect
+    var toast: NSView?
     var colorButton: NSButton?
     var textField: NSTextField?
     var textOrigin = CGPoint.zero
@@ -190,11 +191,8 @@ final class CaptureView: NSView {
         if dragStart != nil {
             dragStart = nil
             if let s = selection, s.width > 4, s.height > 4 {
-                if mode == .text {
-                    copyText()
-                    return
-                }
                 showToolbar()
+                if mode == .text { copyText() }
             } else {
                 selection = nil
             }
