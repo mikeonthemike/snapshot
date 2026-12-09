@@ -16,7 +16,7 @@ extension CaptureView {
             annotations.append(Annotation(tool: tool, points: [p], color: color,
                                           number: Annotation.nextStepNumber(in: annotations)))
         case .drag, .freehand:
-            current = Annotation(tool: tool, points: [p], color: color)
+            current = Annotation(tool: tool, points: [p], color: color, width: strokeWidth.points)
         }
     }
 }

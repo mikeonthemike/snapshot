@@ -132,6 +132,16 @@ private func splitImage(size: Int = 100) -> CGImage {
         #expect(isWhite(rgb(rep, 24, 24)))
     }
 
+    @Test func thickerWidthCoversMorePixels() {
+        func inked(_ w: CGFloat) -> Int {
+            var a = Annotation(tool: .pen, points: [CGPoint(x: 10, y: 60), CGPoint(x: 110, y: 60)], color: .black)
+            a.width = w
+            let rep = draw(a)
+            return (0..<120).filter { !isWhite(rgb(rep, 60, $0)) }.count
+        }
+        #expect(inked(StrokeWidth.thick.points) > inked(StrokeWidth.thin.points))
+    }
+
     @Test func stepMarkerFillsItsCircle() {
         let rep = draw(Annotation(tool: .step, points: [CGPoint(x: 60, y: 60)], color: .blue, number: 3))
         // Near the edge of the circle (away from the digit) the colour is solid blue.

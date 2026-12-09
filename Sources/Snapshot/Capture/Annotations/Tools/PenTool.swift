@@ -5,7 +5,7 @@ extension ToolSpec {
         guard let first = a.points.first else { return }
         a.color.setStroke()
         let p = NSBezierPath()
-        p.lineWidth = 3
+        p.lineWidth = a.width
         p.lineCapStyle = .round
         p.lineJoinStyle = .round
         p.move(to: first)
