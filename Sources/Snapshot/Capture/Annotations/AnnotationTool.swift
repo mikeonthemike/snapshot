@@ -27,6 +27,8 @@ struct ToolSpec {
     let symbol: String
     let title: String
     let interaction: Interaction
+    /// Shift-drag snaps to 45° lines (arrow) instead of making a square.
+    var snapsToAngles = false
     let draw: (Annotation, AnnotationContext) -> Void
 }
 

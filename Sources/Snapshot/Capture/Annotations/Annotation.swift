@@ -7,9 +7,26 @@ struct Annotation {
     var tool: Tool
     var points: [CGPoint]
     var color: NSColor
+    /// Outline thickness in points, for the tools that have one.
+    var width = StrokeWidth.medium.points
     var text = ""
     /// For numbered step markers.
     var number = 0
+}
+
+/// The thicknesses the toolbar cycles through.
+enum StrokeWidth: CaseIterable {
+    case thin, medium, thick
+    var points: CGFloat {
+        switch self { case .thin: 2; case .medium: 3; case .thick: 6 }
+    }
+    var label: String {
+        switch self { case .thin: "Thin"; case .medium: "Medium"; case .thick: "Thick" }
+    }
+    var next: StrokeWidth {
+        let all = StrokeWidth.allCases
+        return all[(all.firstIndex(of: self)! + 1) % all.count]
+    }
 }
 
 let annotationPalette: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .white, .black]

@@ -37,6 +37,10 @@ extension CaptureView {
         cb.contentTintColor = color
         colorButton = cb
         views.append(cb)
+        let wb = button("lineweight", "", #selector(cycleWidth))
+        widthButton = wb
+        refreshWidthButton()
+        views.append(wb)
         views.append(button("arrow.uturn.backward", "Undo (⌘Z)", #selector(undo)))
         views.append(button("xmark", "Cancel (Esc)", #selector(cancel)))
         views.append(button("pin", "Pin to screen (⌘P)", #selector(pin)))
@@ -115,6 +119,16 @@ extension CaptureView {
         let i = annotationPalette.firstIndex(of: color) ?? 0
         color = annotationPalette[(i + 1) % annotationPalette.count]
         colorButton?.contentTintColor = color
+    }
+
+    func refreshWidthButton() {
+        (widthButton as? TipButton)?.tip = "Line width: \(strokeWidth.label) (click to change)"
+    }
+
+    @objc func cycleWidth() {
+        strokeWidth = strokeWidth.next
+        refreshWidthButton()
+        showToast("Line width: \(strokeWidth.label)", symbol: "lineweight")
     }
 
     @objc func undo() {

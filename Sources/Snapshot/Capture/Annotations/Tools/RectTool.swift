@@ -9,7 +9,7 @@ extension ToolSpec {
             guard let first = a.points.first, let last = a.points.last else { return }
             a.color.setStroke()
             let p = path(CGRect.spanning(first, last))
-            p.lineWidth = 3
+            p.lineWidth = a.width
             p.lineJoinStyle = .round
             p.stroke()
         }

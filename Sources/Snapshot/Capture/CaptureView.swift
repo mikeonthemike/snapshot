@@ -11,6 +11,7 @@ final class CaptureView: NSView {
     var selection: CGRect?
     var tool = Tool.select
     var color = annotationPalette[0]
+    var strokeWidth = StrokeWidth.medium
     var annotations: [Annotation] = []
     var current: Annotation?
     /// The magnifier shown while ⌥ is held; created on first use.
@@ -23,6 +24,7 @@ final class CaptureView: NSView {
     var shapeTool = Tool.rect
     var toast: NSView?
     var colorButton: NSButton?
+    var widthButton: NSButton?
     var textField: NSTextField?
     var textOrigin = CGPoint.zero
     var activeHandle: SelectionHandle?
@@ -178,10 +180,16 @@ final class CaptureView: NSView {
         } else if current != nil, let s = selection {
             p.x = min(max(p.x, s.minX), s.maxX)
             p.y = min(max(p.y, s.minY), s.maxY)
-            if AnnotationTools.spec(for: current!.tool)?.interaction == .freehand {
+            let spec = AnnotationTools.spec(for: current!.tool)
+            if spec?.interaction == .freehand {
                 current!.points.append(p)
             } else {
-                current!.points = [current!.points[0], p]
+                let start = current!.points[0]
+                if event.modifierFlags.contains(.shift) {
+                    p = spec?.snapsToAngles == true ? Constrain.angle(from: start, to: p, within: s)
+                                                    : Constrain.square(from: start, to: p, within: s)
+                }
+                current!.points = [start, p]
             }
         }
         needsDisplay = true
