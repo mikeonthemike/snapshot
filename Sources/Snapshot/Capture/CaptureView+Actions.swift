@@ -43,7 +43,9 @@ extension CaptureView {
 
     @objc func copyText() {
         guard let cg = render()?.cgImage else { return }
-        delegate?.captureView(self, didRequestTextFrom: cg)
+        delegate?.captureView(self, didRequestTextFrom: cg) { [weak self] copied in
+            self?.showToast(copied ? "Text copied" : "No text found", symbol: copied ? "checkmark.circle.fill" : "text.magnifyingglass")
+        }
     }
 
     @objc func save() {

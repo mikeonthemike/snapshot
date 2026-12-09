@@ -108,9 +108,8 @@ extension CaptureController: CaptureViewDelegate {
         finish()
     }
 
-    func captureView(_ view: CaptureView, didRequestTextFrom image: CGImage) {
-        finish()
-        TextCopier.copyText(from: image)
+    func captureView(_ view: CaptureView, didRequestTextFrom image: CGImage, completion: @escaping @MainActor (Bool) -> Void) {
+        TextCopier.copyText(from: image, completion: completion)
     }
 
     func captureView(_ view: CaptureView, didPin image: NSImage, at frame: NSRect) {
